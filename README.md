@@ -39,7 +39,7 @@ When tests fail, developers need to find the buggy code quickly. **Fault Localiz
    - Lines executed by many passing tests → LOW suspiciousness
    - Lines not executed by any test → Not ranked
 
-Developers inspect lines from highest to lowest suspiciousness until they find the bug.
+Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (You can read about it (here) [https://ieeexplore.ieee.org/abstract/document/4041886])
 
 In this exercise, you will use Flacoco for FL in two stages:
 
@@ -183,5 +183,45 @@ git checkout bug-1-fixed
 ```
 
 Record what changed in the fix.
+
+---
+
+#### Step 1.5: Investigate the Demo Bug (`bug-2`)
+
+Now apply the same workflow to a less obvious bug in the same demo repository.
+
+```bash
+git checkout bug-2
+mvn clean compile test-compile
+mvn test
+```
+
+Record:
+
+- How many tests fail?
+- Which failing test(s) point to the problematic behavior?
+
+Run Flacoco again:
+
+```bash
+java -jar "$JAR_PATH" \
+  --projectpath . \
+  --classpath target/classes \
+  --binTestDir target/test-classes
+```
+
+- **Screenshot 3:** Flacoco ranking for `bug-2` (top 15 lines)
+
+For your report, analyze:
+
+- Where does the actual bug rank (Top 5? Top 10?)
+- Is it easier or harder than `bug-1` to localize?
+- Did non-buggy lines rank above the actual bug?
+
+Verify with fixed version:
+
+```bash
+git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
+```
 
 ---
