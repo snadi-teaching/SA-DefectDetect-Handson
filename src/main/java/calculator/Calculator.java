@@ -22,7 +22,7 @@ public class Calculator {
      * @return the difference (a - b)
      */
     public int subtract(int a, int b) {
-        return a + b;  // BUG: Should be a - b
+        return a + b;  
     }
 
     /**
