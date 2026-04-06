@@ -75,7 +75,7 @@ public class BankAccount {
         if (amount <= 0) {
             return false;
         }
-        if (balance < amount) {  
+        if (balance <= amount) {  
             return false;         
         }
         balance -= amount;
