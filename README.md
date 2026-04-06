@@ -54,8 +54,10 @@ This exercise uses two different codebases:
 
 - **Part 1 demo repository:**
   - `main`: all tests pass
-  - `bug-1`: Calculator bug (simple)
-  - `bug-1-fixed`: fixed version
+  - `bug-1`: Calculator bug
+  - `bug-1-fixed`: Calculator fixed version
+  - `bug-2`: Bank bug
+  - `bug-2-fixed`: Bank fixed version
 
 - **Part 2 real bug dataset:** **Defects4J** with Apache Commons Lang
   - Project: `Lang`
@@ -186,7 +188,7 @@ Record what changed in the fix.
 
 ---
 
-#### Step 1.5: Investigate the Demo Bug (`bug-2`)
+#### Step 1.5: Investigate the Demo Bug (`bug-2`) **Optional**
 
 Now apply the same workflow to a less obvious bug in the same demo repository.
 
