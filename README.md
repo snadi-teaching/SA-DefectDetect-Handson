@@ -225,3 +225,137 @@ git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
 ```
 
 ---
+
+### Part 2: Real-World Fault Localization with Defects4J (35 minutes)
+
+**Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
+
+#### Step 2.1: Install Defects4J
+
+```bash
+cd ..
+git clone https://github.com/rjust/defects4j.git
+cd defects4j
+./init.sh
+export PATH=$PATH:"$(pwd)"/framework/bin
+defects4j info -p Lang
+```
+
+#### Step 2.2: Checkout the Buggy Version (Lang-33b)
+
+```bash
+cd ..
+defects4j checkout -p Lang -v 33b -w lang-33-buggy
+cd lang-33-buggy
+```
+
+Build and run tests:
+
+```bash
+defects4j compile
+defects4j test
+```
+
+You should see **1 failing test**.
+
+- **Screenshot 3:** failing test output
+- Record: failing test name and error message
+
+#### Step 2.3: Run Flacoco
+
+```bash
+# If you opened a new terminal, set JAR_PATH again:
+# export JAR_PATH="$(ls ../flacoco/target/*-jar-with-dependencies.jar)"
+
+java -jar "$JAR_PATH" \
+  --projectpath . \
+  --classpath target/classes \
+  --binTestDir target/test-classes
+```
+
+- **Screenshot 4:** top suspicious lines
+
+#### Step 2.4: Investigate Ranked Lines
+
+Use Flacoco ranking to inspect likely bug locations.
+
+Helpful command:
+
+```bash
+find . -name "ArrayUtils.java" -path "*/src/*"
+```
+
+For your report, include:
+
+- The failing test name and what behavior it expects
+- The top suspicious line(s) from Flacoco and why they are plausible
+- How you used the failing test + suspicious lines together to locate the faulty line
+- The actual faulty line and its rank (top 5/top 10..)
+
+#### Step 2.5: Verify with Fixed Version
+
+```bash
+cd ..
+defects4j checkout -p Lang -v 33f -w lang-33-fixed
+diff lang-33-buggy/src/main/java/org/apache/commons/lang3/ClassUtils.java \
+     lang-33-fixed/src/main/java/org/apache/commons/lang3/ClassUtils.java
+```
+
+- **Screenshot 5:** diff showing the fix
+
+Record what changed and whether FL helped narrow your search effectively.
+
+---
+
+## Submission Instructions
+
+Submit the following to **Brightspace**:
+
+### Required Submissions
+
+**Total Points: 35 points**
+
+1. **Part 1 (10 points)**
+   - Correct bug explanation
+   - Suspiciousness score and rank
+   - Include required documentations
+   - Include required screenshots
+
+2. **Part 2 (25 points)**
+   - Correct bug explanation
+   - Suspiciousness score and rank
+   - Include required documentations
+   - Include required screenshots
+
+### Submission Format
+
+- Submit one combined PDF containing:
+  - screenshots
+  - analysis and reflections
+  - comparison table
+- File naming suggestion: `LastName_FirstName_SA_Topic3Handson.pdf`
+- Include brief **GenAI Disclosure** if applicable
+
+---
+
+## Resources
+
+- [Flacoco GitHub](https://github.com/ASSERT-KTH/flacoco)
+- [Flacoco Wiki](https://github.com/ASSERT-KTH/flacoco/wiki)
+- [Defects4J GitHub](https://github.com/rjust/defects4j)
+- [FLACOCO paper](https://openreview.net/forum?id=7rXjlQtFYg)
+
+---
+
+## Acknowledgements
+
+This exercise was developed with assistance from [Claude](https://claude.ai/)and [Cursor](https://cursor.com/). These tools were used to:
+
+- Brainstorm ideas for the exercise structure and tasks
+- Draft and refine this README documentation
+
+---
+
+## License
+
+MIT License - See [LICENSE](LICENSE) file for details.
