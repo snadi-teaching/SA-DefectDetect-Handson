@@ -75,8 +75,8 @@ public class BankAccount {
         if (amount <= 0) {
             return false;
         }
-        if (balance < amount) {
-            return false;
+        if (balance <= amount) {  // BUG: Should be < not <=
+            return false;          // This prevents withdrawing exact balance
         }
         balance -= amount;
         return true;
