@@ -121,7 +121,7 @@ Quickly inspect:
 
 ---
 
-### Part 1: Controlled Fault Localization (30 minutes)
+### Part 1: Controlled Fault Localization (25 minutes)
 
 **Goal:** Learn the FL workflow on a small, intentionally buggy codebase.
 
@@ -228,7 +228,7 @@ git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
 
 ---
 
-### Part 2: Real-World Fault Localization with Defects4J (35 minutes)
+### Part 2: Real-World Fault Localization with Defects4J (40 minutes)
 
 **Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
 
