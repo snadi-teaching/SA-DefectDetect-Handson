@@ -30,14 +30,14 @@ git --version   # Should show Git is installed
 
 ## Overview
 
-When tests fail, developers need to find the buggy code quickly. **Fault Localization (FL)** helps by ranking code lines based on suspiciousness scores derived from passing/failing test coverage. [Flacoco](https://github.com/ASSERT-KTH/flacoco) is a **Spectrum-Based Fault Localization (SBFL)** tool ([paper link](https://openreview.net/forum?id=7rXjlQtFYg)). SBFL tools like Flacoco works in three steps:
+When tests fail, developers need to find the buggy code quickly. **Fault Localization (FL)** identifies suspicious lines. **Spectrum-Based Fault Localization (SBFL)** is a common way to do this where code lines are ranked based on suspiciousness scores derived from passing/failing test coverage. [Flacoco](https://github.com/ASSERT-KTH/flacoco) is an example of an SBFL tool ([paper link](https://openreview.net/forum?id=7rXjlQtFYg)). SBFL tools like Flacoco works in three steps:
 
 1. **Execute all tests** and record which ones pass/fail
 2. **Track code coverage** for each test (which lines each test executes)
 3. **Compute suspiciousness scores** using a formula for example:
-   - Lines executed by many failing tests → HIGH suspiciousness
-   - Lines executed by many passing tests → LOW suspiciousness
-   - Lines not executed by any test → Not ranked
+   - Lines executed by many failing tests -> HIGH suspiciousness
+   - Lines executed by many passing tests -> LOW suspiciousness
+   - Lines not executed by any test -> Not ranked
 
 Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (you can read about it [here](https://ieeexplore.ieee.org/abstract/document/4041886)).
 
