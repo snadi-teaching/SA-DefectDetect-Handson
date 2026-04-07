@@ -9,6 +9,8 @@ Before starting this exercise, ensure you have the following:
 - **Java 11+** - verify with `java -version`
 - **Maven** - verify with `mvn -version`
 - **Git**
+- Perl >= 5.0.12
+- cpanm [see https://metacpan.org/pod/App::cpanminus](https://metacpan.org/pod/App::cpanminus)
 
 ### Skills
 
@@ -207,69 +209,69 @@ For your report, document:
 
 **Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
 
-#### Step 3.1: Setup the Defects4J Benchmark (this step takes a few minutes)
+Make sure you have all the pre-requsities mentioned at the beginning of this README file for this to work!
+
+#### Step 3.1: Setup the Defects4J Benchmark (this step takes ~5-7min)
 
 ```bash
 cd ..
-git clone https://github.com/rjust/defects4j.git
+git clone git@github.com:snadi-teaching/defects4j.git
 cd defects4j
 ./init.sh
 export PATH=$PATH:"$(pwd)"/framework/bin
 defects4j info -p Lang
 ```
 
-#### Step 2.2: Checkout Bug Lang-33b
+If you get an error related to `String::Interpolate`, try the following:
 
-```bash
-cd ..
-defects4j checkout -p Lang -v 33b -w lang-33-buggy
-cd lang-33-buggy
+```
+cpanm --local-lib=~/perl5 local::lib && eval $(perl -I ~/perl5/lib/perl5/ -Mlocal::lib)
+cpanm String::Interpolate
+./init.sh
+defects4j info -p Lang
 ```
 
-Build and run tests:
+If you are running on windows, you may need to slightly change the arguments passed to the defects4j command. Please check the README [https://github.com/snadi-teaching/defects4j](https://github.com/snadi-teaching/defects4j)
+
+#### Step 3.3 Checkout Bug Lang-33b and run its tests
+
+We will work with bug 33 in the apache-lang project. If you are curious about this bug, you can find more info about it in the original bug report [https://issues.apache.org/jira/browse/LANG-587](https://issues.apache.org/jira/browse/LANG-587)
+
+You will first ask defects4j to get the exact code at the buggy version:
 
 ```bash
-defects4j compile
+defects4j checkout -p Lang -v 33b -w lang-33-buggy
+```
+
+This will create a directory called `lang-33-buggy` with the buggy version of the code. You can always open this code in an IDE to browse it.
+
+Run the tests:
+
+```bash
+cd lang-33-buggy
 defects4j test
 ```
 
-You should see **1 failing test**.
+- How many failing tests do you see? Take a screenshot of the test results (**Screenshot 7**)
 
-- **Screenshot 3:** failing test output
-- Record: failing test name and error message
+#### Step 3.3: Run Flacoco
 
-#### Step 2.3: Run Flacoco
-
-```bash
-# If you opened a new terminal, set JAR_PATH again:
-# export JAR_PATH="$(ls ../flacoco/target/*-jar-with-dependencies.jar)"
-
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --binTestDir target/test-classes
-```
-
-- **Screenshot 4:** top suspicious lines
-
-#### Step 2.4: Investigate Ranked Lines
-
-Use Flacoco ranking to inspect likely bug locations.
-
-Helpful command:
+You should still be in the `lang-33-buggy` folder to run this:
 
 ```bash
-find . -name "ArrayUtils.java" -path "*/src/*"
+java -jar <path to the flacoco jar>
 ```
 
-For your report, include:
+Enter the path to the flacoco jar you previously used. For example `java -jar /snadi/Downloads/SA-DEFECTDETECT-HANDSON/flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar`. The exact path depends on where you cloned this repo before. Alternatively, copy the jar to the defects4j folder and use that.
 
-- The failing test name and what behavior it expects
-- The top suspicious line(s) from Flacoco and why they are plausible
-- How you used the failing test + suspicious lines together to locate the faulty line
-- The actual faulty line and its rank (top 5/top 10..)
+- Take a screenshot of the flacoco output to show the suspicious lines (**Screenshot 7**)
 
-#### Step 2.5: Verify with Fixed Version
+#### Step 2.4: Compare Ranked Lines with Developer Fix
+
+Open the code in `lang-33-buggy` in an IDE for easier navigation. 
+Identify the ranked lines in the source code.
+
+Defects4J allows you to check out the fixed version of bug. We can then diff the buggy and fixed versions to identify which line(s) the real developers changed to fix the bugs.
 
 ```bash
 cd ..
@@ -278,9 +280,11 @@ diff lang-33-buggy/src/main/java/org/apache/commons/lang3/ClassUtils.java \
      lang-33-fixed/src/main/java/org/apache/commons/lang3/ClassUtils.java
 ```
 
-- **Screenshot 5:** diff showing the fix
+This diff provides you the exact change the developer did. Given Flacoco's ranked lines and the developer changes, report:
 
-Record what changed and whether FL helped narrow your search effectively.
+- Which line number in the source file was the actual buggy line that the developer fixed? Include a screenshot of the code (**Screenshot 8**)
+- Which rank was this line number at in Flacoco's ranked lines?
+- Flacoco also flagged other lines with high suspiciousness score, but the developer only had to change one line to fix the bug. Discuss any thoughts you have about this.
 
 ---
 
