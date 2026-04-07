@@ -111,10 +111,12 @@ cd <repo-name>
 
 ---
 
-Quickly inspect:
+Quickly inspect the code to understand what is in the repo:
 
 - `src/main/java/calculator/Calculator.java`
 - `src/test/java/calculator/CalculatorTest.java`
+- `src/main/java/bank/Bank.java`
+- `src/test/java/bank/BankTest.java`
 - `pom.xml`
 
 ---
@@ -123,7 +125,9 @@ Quickly inspect:
 
 **Goal:** Learn the FL workflow on two small examples.
 
-#### Step 1.1: Checkout Buggy Branch and Run Tests
+### Step 1: Use Flacoco with Calculator bug (`bug-1`)
+
+#### Step 1.1. Checkout Buggy Branch and Run Tests
 
 ```bash
 git checkout bug-1
@@ -135,11 +139,9 @@ You should see **1 failing tests**.
 - Take a screenshot of the test output with failures (**Screenshot 1**)
 - Record: which function seems broken based on test names/errors
 
-#### Step 1.2: Run Flacoco on Calculator
+#### Step 1.2: Run Flacoco
 
 Flacoco can be found at [https://github.com/ASSERT-KTH/flacoco](https://github.com/ASSERT-KTH/flacoco). For convenience, the Calculator repo already contains the pre-built JAR file that you can run.
-
-**TODO: we need to change the repo to flacoco-lab-demo in a separate one from the read me. Ideally, we call the repo/project Calculator**
 
 ```bash
 java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
@@ -163,9 +165,11 @@ For your report, document:
 
 ---
 
-#### Step 1.4: Run Flacoco on Bank (`bug-2`)
+### Step 2: Run Flacoco on the Bank bug (`bug-2`)
 
 Now apply the same workflow to a different bug in same demo repository (Note: test names intentionally don't follow best naming practices to allow you to think about the behavior of the test and code)
+
+#### Step 2.1: Checkout Buggy Branch and Run Tests
 
 ```bash
 git checkout bug-2
@@ -175,13 +179,15 @@ mvn test
 - Take a screenshot of the test output with failures (**Screenshot 4**)
 - Record: which function(s) seem broken based on failing test names/errors
 
-Run Flacoco again:
+#### Step 2.2: Run Flacoco
 
 ```bash
 java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
 - Take a screenshot of Flacoco ranking for `bug-2` (**Screenshot 5**)
+
+#### Step 2.3: Investigate and Validate Suspicious Lines
 
 Use flacoco output to identify and fix the bug(s) until the tests pass.
 
@@ -201,7 +207,7 @@ For your report, document:
 
 **Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
 
-#### Step 2.1: Setup the Defects4J Benchmark (this step takes a few minutes)
+#### Step 3.1: Setup the Defects4J Benchmark (this step takes a few minutes)
 
 ```bash
 cd ..
