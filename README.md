@@ -35,15 +35,15 @@ When tests fail, developers need to find the buggy code quickly. **Fault Localiz
 1. **Execute all tests** and record which ones pass/fail
 2. **Track code coverage** for each test (which lines each test executes)
 3. **Compute suspiciousness scores** using a formula for example:
-   - Lines executed by many failing tests -> HIGH suspiciousness
-   - Lines executed by many passing tests -> LOW suspiciousness
+   - Lines executed by many failing tests but few passing tests -> HIGH suspiciousness
+   - Lines executed by many passing tests but few failing tests -> LOW suspiciousness
    - Lines not executed by any test -> Not ranked
 
-Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (you can read about it [here](https://ieeexplore.ieee.org/abstract/document/4041886)).
+Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (if interested, you can read more about it [here](https://ieeexplore.ieee.org/abstract/document/4041886)).
 
 In this exercise, you will use Flacoco for FL in two stages:
 
-1. **Demo Repository (Part 1):** a small demo repository where bug localization is straightforward.
+1. **Demo Repository (Part 1):** a small demo repository where bug localization is straightforward. The code for this part is included in this repo.
 2. **Real-World Defect4J bug (Part 2):** a real Defects4J bug from Apache Commons Lang where debugging is more complex.
 
 ---
@@ -52,12 +52,10 @@ In this exercise, you will use Flacoco for FL in two stages:
 
 This exercise uses two different codebases:
 
-- **Part 1 demo repository, with the following branches**
+- **Part 1 demo repository (this repo), with the following branches**
   - `main`: all tests pass
   - `bug-1`: Calculator bug
-  - `bug-1-fixed`: Calculator fixed version
   - `bug-2`: Bank bug
-  - `bug-2-fixed`: Bank fixed version
 
 - **Part 2 real bug dataset:** **Defects4J** with Apache Commons Lang
   - Project: `Lang`
