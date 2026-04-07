@@ -52,7 +52,7 @@ In this exercise, you will use Flacoco for FL in two stages:
 
 This exercise uses two different codebases:
 
-- **Part 1 demo repository:**
+- **Part 1 demo repository, with the following branches**
   - `main`: all tests pass
   - `bug-1`: Calculator bug
   - `bug-1-fixed`: Calculator fixed version
@@ -123,108 +123,79 @@ Quickly inspect:
 
 ### Part 1: Controlled Fault Localization (25 minutes)
 
-**Goal:** Learn the FL workflow on a small, intentionally buggy codebase.
+**Goal:** Learn the FL workflow on two small examples.
 
 #### Step 1.1: Checkout Buggy Branch and Run Tests
 
 ```bash
 git checkout bug-1
-mvn clean compile test-compile
 mvn test
 ```
 
-You should see **2 failing tests**.
+You should see **1 failing tests**.
 
-- **Screenshot 1:** test output with failures
-- Record: which operation seems broken based on test names/errors
+- Take a screenshot of the test output with failures (**Screenshot 1**)
+- Record: which function seems broken based on test names/errors
 
-#### Step 1.2: Clone and Build Flacoco
+#### Step 1.2: Run Flacoco on Calculator
 
-```bash
-cd ..
-git clone https://github.com/ASSERT-KTH/flacoco.git
-cd flacoco
-mvn clean package -DskipTests
-```
+Flacoco can be found at [https://github.com/ASSERT-KTH/flacoco](https://github.com/ASSERT-KTH/flacoco). For convenience, the Calculator repo already contains the pre-built JAR file that you can run.
 
-After the build completes, set the jar path in a variable:
+**TODO: we need to change the repo to flacoco-lab-demo in a separate one from the read me. Ideally, we call the repo/project Calculator**
 
 ```bash
-export JAR_PATH="$(ls "$(pwd)"/target/*-jar-with-dependencies.jar)"
-echo "$JAR_PATH"
+java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
-#### Step 1.3: Run Flacoco on Part 1 Project
+You should get a list of `<class name>, <line number>, <suspiciousness score>`, with top-ranked lines shown first. 
 
-```bash
-cd flacoco-lab-demo
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --testclasspath target/test-classes
-```
+- Take a screenshot of the top suspicious lines outputted by Flacoco (**Screenshot 2**).
 
-Review suspiciousness output (top-ranked lines first).
+#### Step 1.3: Investigate and Validate Suspicious Lines
 
-- **Screenshot 2:** top suspicious lines from Flacoco output
-
-#### Step 1.4: Investigate and Validate
-
-Inspect `Calculator.java` beginning from the highest-ranked line.
+Review the suspiciousness output (top-ranked lines appear first) to understand the bug. Use this output to help you identify and fix the bug(s) such that the tests pass again.
 
 For your report, document:
 
-- Suspiciousness score of the actual buggy line
-- Bug rank (top 1/top 3/etc.)
-- Short bug explanation
-
-Compare against fixed branch:
-
-```bash
-git checkout bug-1-fixed
-```
-
-Record what changed in the fix.
+- Which line(s) were actual buggy lines
+- Suspiciousness score of the actual buggy line(s)
+- Bug rank(s) (rank 1, rank 4 etc.)
+- How did you fix the bug(s)
+- Screenshot of passing tests for Calculator (**Screenshot 3**)
 
 ---
 
-#### Step 1.5: Investigate the Demo Bug (`bug-2`) **Optional**
+#### Step 1.4: Run Flacoco on Bank (`bug-2`)
 
-Now apply the same workflow to a less obvious bug in the same demo repository.
+Now apply the same workflow to a different bug in same demo repository (Note: test names intentionally don't follow best naming practices to allow you to think about the behavior of the test and code)
 
 ```bash
 git checkout bug-2
-mvn clean compile test-compile
 mvn test
 ```
 
-Record:
-
-- How many tests fail?
-- Which failing test(s) point to the problematic behavior?
+- Take a screenshot of the test output with failures (**Screenshot 4**)
+- Record: which function(s) seem broken based on failing test names/errors
 
 Run Flacoco again:
 
 ```bash
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --binTestDir target/test-classes
+java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
-- **Screenshot 3:** Flacoco ranking for `bug-2` (top 15 lines)
+- Take a screenshot of Flacoco ranking for `bug-2` (**Screenshot 5**)
 
-For your report, analyze:
+Use flacoco output to identify and fix the bug(s) until the tests pass.
 
-- Where does the actual bug rank (Top 5? Top 10?)
-- Is it easier or harder than `bug-1` to localize?
-- Did non-buggy lines rank above the actual bug?
+Review the suspiciousness output (top-ranked lines appear first) to understand the bug. Use this output to help you identify and fix the bug(s) such that the tests pass again.
 
-Verify with fixed version:
+For your report, document:
 
-```bash
-git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
-```
+- Which line(s) were actual buggy lines
+- Suspiciousness score of the actual buggy line(s)
+- Bug rank(s) (rank 1, rank 4 etc.)
+- How did you fix the bug(s)
+- Screenshot of passing tests (**Screenshot 6**)
 
 ---
 
@@ -232,7 +203,7 @@ git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
 
 **Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
 
-#### Step 2.1: Install Defects4J
+#### Step 2.1: Setup the Defects4J Benchmark (this step takes a few minutes)
 
 ```bash
 cd ..
@@ -243,7 +214,7 @@ export PATH=$PATH:"$(pwd)"/framework/bin
 defects4j info -p Lang
 ```
 
-#### Step 2.2: Checkout the Buggy Version (Lang-33b)
+#### Step 2.2: Checkout Bug Lang-33b
 
 ```bash
 cd ..
