@@ -70,7 +70,7 @@ public class BankAccount {
      */
     public boolean withdraw(double amount) {
         if (isFrozen) {
-            return true;
+            return false;
         }
         if (amount <= 0) {
             return false;
