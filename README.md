@@ -9,6 +9,8 @@ Before starting this exercise, ensure you have the following:
 - **Java 11+** - verify with `java -version`
 - **Maven** - verify with `mvn -version`
 - **Git**
+- Perl >= 5.0.12
+- cpanm [see https://metacpan.org/pod/App::cpanminus](https://metacpan.org/pod/App::cpanminus)
 
 ### Skills
 
@@ -30,20 +32,20 @@ git --version   # Should show Git is installed
 
 ## Overview
 
-When tests fail, developers need to find the buggy code quickly. **Fault Localization (FL)** helps by ranking code lines based on suspiciousness scores derived from passing/failing test coverage. [Flacoco](https://github.com/ASSERT-KTH/flacoco) is a **Spectrum-Based Fault Localization (SBFL)** tool ([paper link](https://openreview.net/forum?id=7rXjlQtFYg)). SBFL tools like Flacoco works in three steps:
+When tests fail, developers need to find the buggy code quickly. **Fault Localization (FL)** identifies suspicious lines. **Spectrum-Based Fault Localization (SBFL)** is a common way to do this where code lines are ranked based on suspiciousness scores derived from passing/failing test coverage. [Flacoco](https://github.com/ASSERT-KTH/flacoco) is an example of an SBFL tool ([paper link](https://openreview.net/forum?id=7rXjlQtFYg)). SBFL tools like Flacoco works in three steps:
 
 1. **Execute all tests** and record which ones pass/fail
 2. **Track code coverage** for each test (which lines each test executes)
 3. **Compute suspiciousness scores** using a formula for example:
-   - Lines executed by many failing tests → HIGH suspiciousness
-   - Lines executed by many passing tests → LOW suspiciousness
-   - Lines not executed by any test → Not ranked
+   - Lines executed by many failing tests but few passing tests -> HIGH suspiciousness
+   - Lines executed by many passing tests but few failing tests -> LOW suspiciousness
+   - Lines not executed by any test -> Not ranked
 
-Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (you can read about it [here](https://ieeexplore.ieee.org/abstract/document/4041886)).
+Developers inspect lines from highest to lowest suspiciousness until they find the bug. Flacoco uses the **Ochiai formula** (if interested, you can read more about it [here](https://ieeexplore.ieee.org/abstract/document/4041886)).
 
 In this exercise, you will use Flacoco for FL in two stages:
 
-1. **Demo Repository (Part 1):** a small demo repository where bug localization is straightforward.
+1. **Demo Repository (Part 1):** a small demo repository where bug localization is straightforward. The code for this part is included in this repo.
 2. **Real-World Defect4J bug (Part 2):** a real Defects4J bug from Apache Commons Lang where debugging is more complex.
 
 ---
@@ -52,12 +54,10 @@ In this exercise, you will use Flacoco for FL in two stages:
 
 This exercise uses two different codebases:
 
-- **Part 1 demo repository:**
+- **Part 1 demo repository (this repo), with the following branches**
   - `main`: all tests pass
   - `bug-1`: Calculator bug
-  - `bug-1-fixed`: Calculator fixed version
   - `bug-2`: Bank bug
-  - `bug-2-fixed`: Bank fixed version
 
 - **Part 2 real bug dataset:** **Defects4J** with Apache Commons Lang
   - Project: `Lang`
@@ -113,118 +113,95 @@ cd <repo-name>
 
 ---
 
-Quickly inspect:
+Quickly inspect the code to understand what is in the repo:
 
 - `src/main/java/calculator/Calculator.java`
 - `src/test/java/calculator/CalculatorTest.java`
+- `src/main/java/bank/Bank.java`
+- `src/test/java/bank/BankTest.java`
 - `pom.xml`
 
 ---
 
 ### Part 1: Controlled Fault Localization (25 minutes)
 
-**Goal:** Learn the FL workflow on a small, intentionally buggy codebase.
+**Goal:** Learn the FL workflow on two small examples.
 
-#### Step 1.1: Checkout Buggy Branch and Run Tests
+### Step 1: Use Flacoco with Calculator bug (`bug-1`)
+
+#### Step 1.1. Checkout Buggy Branch and Run Tests
 
 ```bash
 git checkout bug-1
-mvn clean compile test-compile
 mvn test
 ```
 
-You should see **2 failing tests**.
+You should see **1 failing tests**.
 
-- **Screenshot 1:** test output with failures
-- Record: which operation seems broken based on test names/errors
+- Take a screenshot of the test output with failures (**Screenshot 1**)
+- Record: which function seems broken based on test names/errors
 
-#### Step 1.2: Clone and Build Flacoco
+#### Step 1.2: Run Flacoco
 
-```bash
-cd ..
-git clone https://github.com/ASSERT-KTH/flacoco.git
-cd flacoco
-mvn clean package -DskipTests
-```
-
-After the build completes, set the jar path in a variable:
+Flacoco can be found at [https://github.com/ASSERT-KTH/flacoco](https://github.com/ASSERT-KTH/flacoco). For convenience, the Calculator repo already contains the pre-built JAR file that you can run.
 
 ```bash
-export JAR_PATH="$(ls "$(pwd)"/target/*-jar-with-dependencies.jar)"
-echo "$JAR_PATH"
+java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
-#### Step 1.3: Run Flacoco on Part 1 Project
+You should get a list of `<class name>, <line number>, <suspiciousness score>`, with top-ranked lines shown first. 
 
-```bash
-cd flacoco-lab-demo
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --testclasspath target/test-classes
-```
+- Take a screenshot of the top suspicious lines outputted by Flacoco (**Screenshot 2**).
 
-Review suspiciousness output (top-ranked lines first).
+#### Step 1.3: Investigate and Validate Suspicious Lines
 
-- **Screenshot 2:** top suspicious lines from Flacoco output
-
-#### Step 1.4: Investigate and Validate
-
-Inspect `Calculator.java` beginning from the highest-ranked line.
+Review the suspiciousness output (top-ranked lines appear first) to understand the bug. Use this output to help you identify and fix the bug(s) such that the tests pass again.
 
 For your report, document:
 
-- Suspiciousness score of the actual buggy line
-- Bug rank (top 1/top 3/etc.)
-- Short bug explanation
-
-Compare against fixed branch:
-
-```bash
-git checkout bug-1-fixed
-```
-
-Record what changed in the fix.
+- Which line(s) were actual buggy lines
+- Suspiciousness score of the actual buggy line(s)
+- Bug rank(s) (rank 1, rank 4 etc.)
+- How did you fix the bug(s)
+- Screenshot of passing tests for Calculator (**Screenshot 3**)
 
 ---
 
-#### Step 1.5: Investigate the Demo Bug (`bug-2`) **Optional**
+### Step 2: Run Flacoco on the Bank bug (`bug-2`)
 
-Now apply the same workflow to a less obvious bug in the same demo repository.
+Now apply the same workflow to a different bug in same demo repository (Note: test names intentionally don't follow best naming practices to allow you to think about the behavior of the test and code)
+
+#### Step 2.1: Checkout Buggy Branch and Run Tests
 
 ```bash
 git checkout bug-2
-mvn clean compile test-compile
 mvn test
 ```
 
-Record:
+- Take a screenshot of the test output with failures (**Screenshot 4**)
+- Record: which function(s) seem broken based on failing test names/errors
 
-- How many tests fail?
-- Which failing test(s) point to the problematic behavior?
-
-Run Flacoco again:
+#### Step 2.2: Run Flacoco
 
 ```bash
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --binTestDir target/test-classes
+java -jar flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
-- **Screenshot 3:** Flacoco ranking for `bug-2` (top 15 lines)
+- Take a screenshot of Flacoco ranking for `bug-2` (**Screenshot 5**)
 
-For your report, analyze:
+#### Step 2.3: Investigate and Validate Suspicious Lines
 
-- Where does the actual bug rank (Top 5? Top 10?)
-- Is it easier or harder than `bug-1` to localize?
-- Did non-buggy lines rank above the actual bug?
+Use flacoco output to identify and fix the bug(s) until the tests pass.
 
-Verify with fixed version:
+Review the suspiciousness output (top-ranked lines appear first) to understand the bug. Use this output to help you identify and fix the bug(s) such that the tests pass again.
 
-```bash
-git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
-```
+For your report, document:
+
+- Which line(s) were actual buggy lines
+- Suspiciousness score of the actual buggy line(s)
+- Bug rank(s) (rank 1, rank 4 etc.)
+- How did you fix the bug(s)
+- Screenshot of passing tests (**Screenshot 6**)
 
 ---
 
@@ -232,69 +209,69 @@ git diff bug-2 bug-2-fixed src/main/java/bank/BankAccount.java
 
 **Goal:** Apply the same FL workflow to a production bug in Apache Commons Lang.
 
-#### Step 2.1: Install Defects4J
+Make sure you have all the pre-requsities mentioned at the beginning of this README file for this to work!
+
+#### Step 3.1: Setup the Defects4J Benchmark (this step takes ~5-7min)
 
 ```bash
 cd ..
-git clone https://github.com/rjust/defects4j.git
+git clone git@github.com:snadi-teaching/defects4j.git
 cd defects4j
 ./init.sh
 export PATH=$PATH:"$(pwd)"/framework/bin
 defects4j info -p Lang
 ```
 
-#### Step 2.2: Checkout the Buggy Version (Lang-33b)
+If you get an error related to `String::Interpolate`, try the following:
 
-```bash
-cd ..
-defects4j checkout -p Lang -v 33b -w lang-33-buggy
-cd lang-33-buggy
+```
+cpanm --local-lib=~/perl5 local::lib && eval $(perl -I ~/perl5/lib/perl5/ -Mlocal::lib)
+cpanm String::Interpolate
+./init.sh
+defects4j info -p Lang
 ```
 
-Build and run tests:
+If you are running on windows, you may need to slightly change the arguments passed to the defects4j command. Please check the README [https://github.com/snadi-teaching/defects4j](https://github.com/snadi-teaching/defects4j)
+
+#### Step 3.3 Checkout Bug Lang-33b and run its tests
+
+We will work with bug 33 in the apache-lang project. If you are curious about this bug, you can find more info about it in the original bug report [https://issues.apache.org/jira/browse/LANG-587](https://issues.apache.org/jira/browse/LANG-587)
+
+You will first ask defects4j to get the exact code at the buggy version:
 
 ```bash
-defects4j compile
+defects4j checkout -p Lang -v 33b -w lang-33-buggy
+```
+
+This will create a directory called `lang-33-buggy` with the buggy version of the code. You can always open this code in an IDE to browse it.
+
+Run the tests:
+
+```bash
+cd lang-33-buggy
 defects4j test
 ```
 
-You should see **1 failing test**.
+- How many failing tests do you see? Take a screenshot of the test results (**Screenshot 7**)
 
-- **Screenshot 3:** failing test output
-- Record: failing test name and error message
+#### Step 3.3: Run Flacoco
 
-#### Step 2.3: Run Flacoco
-
-```bash
-# If you opened a new terminal, set JAR_PATH again:
-# export JAR_PATH="$(ls ../flacoco/target/*-jar-with-dependencies.jar)"
-
-java -jar "$JAR_PATH" \
-  --projectpath . \
-  --classpath target/classes \
-  --binTestDir target/test-classes
-```
-
-- **Screenshot 4:** top suspicious lines
-
-#### Step 2.4: Investigate Ranked Lines
-
-Use Flacoco ranking to inspect likely bug locations.
-
-Helpful command:
+You should still be in the `lang-33-buggy` folder to run this:
 
 ```bash
-find . -name "ArrayUtils.java" -path "*/src/*"
+java -jar <path to the flacoco jar>
 ```
 
-For your report, include:
+Enter the path to the flacoco jar you previously used. For example `java -jar /snadi/Downloads/SA-DEFECTDETECT-HANDSON/flacoco-1.0.7-SNAPSHOT-jar-with-dependencies.jar`. The exact path depends on where you cloned this repo before. Alternatively, copy the jar to the defects4j folder and use that.
 
-- The failing test name and what behavior it expects
-- The top suspicious line(s) from Flacoco and why they are plausible
-- How you used the failing test + suspicious lines together to locate the faulty line
-- The actual faulty line and its rank (top 5/top 10..)
+- Take a screenshot of the flacoco output to show the suspicious lines (**Screenshot 7**)
 
-#### Step 2.5: Verify with Fixed Version
+#### Step 2.4: Compare Ranked Lines with Developer Fix
+
+Open the code in `lang-33-buggy` in an IDE for easier navigation. 
+Identify the ranked lines in the source code.
+
+Defects4J allows you to check out the fixed version of bug. We can then diff the buggy and fixed versions to identify which line(s) the real developers changed to fix the bugs.
 
 ```bash
 cd ..
@@ -303,9 +280,11 @@ diff lang-33-buggy/src/main/java/org/apache/commons/lang3/ClassUtils.java \
      lang-33-fixed/src/main/java/org/apache/commons/lang3/ClassUtils.java
 ```
 
-- **Screenshot 5:** diff showing the fix
+This diff provides you the exact change the developer did. Given Flacoco's ranked lines and the developer changes, report:
 
-Record what changed and whether FL helped narrow your search effectively.
+- Which line number in the source file was the actual buggy line that the developer fixed? Include a screenshot of the code (**Screenshot 8**)
+- Which rank was this line number at in Flacoco's ranked lines?
+- Flacoco also flagged other lines with high suspiciousness score, but the developer only had to change one line to fix the bug. Discuss any thoughts you have about this.
 
 ---
 

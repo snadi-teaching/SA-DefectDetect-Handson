@@ -36,13 +36,13 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testDepositZero() {
+    public void testDeposit2() {
         assertFalse(account.deposit(0.0));
         assertEquals(1000.0, account.getBalance(), 0.01);
     }
 
     @Test
-    public void testDepositNegative() {
+    public void testDeposit3() {
         assertFalse(account.deposit(-100.0));
         assertEquals(1000.0, account.getBalance(), 0.01);
     }
@@ -54,19 +54,19 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testWithdrawInsufficientFunds() {
+    public void testWithdraw2() {
         assertFalse(account.withdraw(1500.0));
         assertEquals(1000.0, account.getBalance(), 0.01);
     }
 
     @Test
-    public void testWithdrawExactBalance() {
+    public void testWithdraw3() {
         assertTrue(account.withdraw(1000.0));
         assertEquals(0.0, account.getBalance(), 0.01);
     }
 
     @Test
-    public void testWithdrawNegative() {
+    public void testWithdraw4() {
         assertFalse(account.withdraw(-100.0));
         assertEquals(1000.0, account.getBalance(), 0.01);
     }
@@ -80,7 +80,7 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testTransferInsufficientFunds() {
+    public void testTransfer2() {
         BankAccount recipient = new BankAccount("ACC002", 500.0);
         assertFalse(account.transfer(1500.0, recipient));
         assertEquals(1000.0, account.getBalance(), 0.01);
@@ -88,7 +88,7 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testTransferToFrozenAccount() {
+    public void testTransfer3() {
         BankAccount recipient = new BankAccount("ACC002", 500.0);
         recipient.freeze();
         assertFalse(account.transfer(300.0, recipient));
@@ -119,14 +119,14 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testApplyMonthlyInterestMultipleTimes() {
+    public void testApplyMonthlyInterest2() {
         account.applyMonthlyInterest(0.12); // 12% annual
         account.applyMonthlyInterest(0.12);
         assertEquals(1020.10, account.getBalance(), 0.01);
     }
 
     @Test
-    public void testApplyNegativeInterest() {
+    public void testApply3() {
         double initialBalance = account.getBalance();
         account.applyMonthlyInterest(-0.05);
         assertEquals(initialBalance, account.getBalance(), 0.01);
